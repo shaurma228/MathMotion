@@ -1,7 +1,7 @@
 import math
 
 class BasketballModel:
-    def __init__(self, x0=0, y0=0, v0=6.44, alpha=45, g=9.8, dt=0.02, eps=0.001, hoopX = 4.35):
+    def __init__(self, x0, y0, v0, alpha, g, dt, eps, basket_x, time):
         self.x0 = x0
         self.y0 = y0
         self.v0 = v0
@@ -11,43 +11,35 @@ class BasketballModel:
         self.eps = eps
         self.vx0 = v0 * math.cos(self.alpha)
         self.vy0 = v0 * math.sin(self.alpha)
-        self.hoopX = hoopX
+        self.basket_x = basket_x
+        self.time = time
 
     def calculate(self):
         x = self.x0
         y = self.y0
-        vx = self.vx0
         vy = self.vy0
-        trajectory = []
 
-        while y >= 0:
-            trajectory.append((x, y))
-            x += vx * self.dt
+        t = 0
+        while t < self.time:
+            x += self.vx0 * self.dt
             y += vy * self.dt
             vy -= self.g * self.dt
+            t += self.dt
 
-        length = len(trajectory)
-        step_distance = 0
-        if length >= 2:
-            dx = trajectory[-1][0] - trajectory[-2][0]
-            dy = trajectory[-1][1] - trajectory[-2][1]
-            step_distance = math.sqrt(dx**2 + dy**2)
-
-        return trajectory, step_distance, x
+        return x, y, vy
 
     def find_dt(self):
-        trajectory, step_distance, x = self.calculate()
-        while step_distance >= self.eps:
+        old_x = self.basket_x
+        x, y, vy = self.calculate()
+        while abs(old_x - x) > self.eps:
+            old_x = x
             self.dt /= 2
-            trajectory, step_distance, x = self.calculate()
+            x, y, vy = self.calculate()
 
-        distance_to_hoop = abs(x - self.hoopX)
-        return trajectory, x, distance_to_hoop, step_distance
+        return self.dt
+
 
 if __name__ == "__main__":
-    model = BasketballModel()
-    trajectory, x, distance_to_hoop, step_distance = model.find_dt()
-    print("dt used:", model.dt)
-    print("Final x position:", x)
-    print("Distance to hoop:", distance_to_hoop)
-    print("Final step distance:", step_distance)
+    model = BasketballModel(0, 0, 6.44, 45, 9.8, 0.1, 0.001, 4.225, 1)
+    optimal_dt = model.find_dt()
+    print(optimal_dt)
