@@ -1,7 +1,7 @@
 import math
 
 class BasketballModel:
-    def __init__(self, x0, y0, v0, alpha, g, dt, eps, basket_x, time):
+    def __init__(self, x0, y0, v0, alpha, g, dt, eps, xk, time):
         self.x0 = x0
         self.y0 = y0
         self.v0 = v0
@@ -11,7 +11,7 @@ class BasketballModel:
         self.eps = eps
         self.vx0 = v0 * math.cos(self.alpha)
         self.vy0 = v0 * math.sin(self.alpha)
-        self.basket_x = basket_x
+        self.xk = xk
         self.time = time
 
     def calculate(self):
@@ -29,7 +29,7 @@ class BasketballModel:
         return x, y, vy
 
     def find_dt(self):
-        old_x = self.basket_x
+        old_x = self.xk
         x, y, vy = self.calculate()
         while abs(old_x - x) > self.eps:
             old_x = x
